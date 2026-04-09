@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulaire Thermodynamique PT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300..700;1,300..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError: false});"></script>
+<style>
+:root, [data-theme="light"] {
+  --color-bg: #f5f4f0;
+  --color-surface: #faf9f7;
+  --color-surface-2: #ffffff;
+  --color-surface-offset: #eceae5;
+  --color-border: #d8d5ce;
+  --color-divider: #e4e1db;
+  --color-text: #1e1c18;
+  --color-text-muted: #6b6963;
+  --color-text-faint: #aaa8a3;
+  --color-primary: #1a5c8a;
+  --color-primary-hover: #134670;
+  --color-primary-highlight: #dce9f3;
+  --color-accent-1: #b85c00;   /* orange — isobare */
+  --color-accent-2: #2e7a52;   /* vert — isotherme */
+  --color-accent-3: #7a2e7a;   /* violet — adiabatique */
+  --color-accent-4: #5a3a1a;   /* brun — isochore */
+  --color-accent-5: #1a5c8a;   /* bleu — général */
+  --color-tag-bg: #dce9f3;
+  --color-tag-text: #1a5c8a;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.09);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --color-bg: #141210;
+  --color-surface: #1a1815;
+  --color-surface-2: #1f1d1a;
+  --color-surface-offset: #252320;
+  --color-border: #353330;
+  --color-divider: #2a2825;
+  --color-text: #e8e5df;
+  --color-text-muted: #8a8780;
+  --color-text-faint: #555250;
+  --color-primary: #5fa8d8;
+  --color-primary-hover: #4090c0;
+  --color-primary-highlight: #1e3448;
+  --color-accent-1: #e89040;
+  --color-accent-2: #4faa78;
+  --color-accent-3: #b070b0;
+  --color-accent-4: #a07850;
+  --color-accent-5: #5fa8d8;
+  --color-tag-bg: #1e3448;
+  --color-tag-text: #5fa8d8;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --color-bg:#141210;--color-surface:#1a1815;--color-surface-2:#1f1d1a;--color-surface-offset:#252320;--color-border:#353330;--color-divider:#2a2825;--color-text:#e8e5df;--color-text-muted:#8a8780;--color-text-faint:#555250;--color-primary:#5fa8d8;--color-primary-hover:#4090c0;--color-primary-highlight:#1e3448;--color-accent-1:#e89040;--color-accent-2:#4faa78;--color-accent-3:#b070b0;--color-accent-4:#a07850;--color-accent-5:#5fa8d8;--color-tag-bg:#1e3448;--color-tag-text:#5fa8d8;--shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.4); }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;}
+body{font-family:var(--font-body);background:var(--color-bg);color:var(--color-text);font-size:15px;line-height:1.6;min-height:100dvh;}
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  padding: 0 24px;
+}
+.header-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; gap: 16px;
+  height: 60px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 1.15rem; font-weight: 600;
+  color: var(--color-text); text-decoration: none; white-space: nowrap;
+}
+.logo svg { color: var(--color-primary); flex-shrink: 0; }
+.search-wrap { flex: 1; max-width: 340px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 8px 14px 8px 36px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-radius: 20px; font-size: 14px;
+  font-family: var(--font-body);
+  outline: none; transition: border-color .18s, box-shadow .18s;
+}
+.search-wrap input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-highlight); }
+.search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--color-text-faint); pointer-events: none; }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.theme-btn {
+  background: none; border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); padding: 7px;
+  color: var(--color-text-muted); cursor: pointer;
+  display: flex; align-items: center;
+  transition: background .18s, color .18s;
+}
+.theme-btn:hover { background: var(--color-surface-offset); color: var(--color-text); }
+
+/* NAV TABS */
+.nav-tabs {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 24px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tabs-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; gap: 0;
+}
+.tab-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 12px 18px; font-size: 13px; font-weight: 500;
+  color: var(--color-text-muted); border-bottom: 2px solid transparent;
+  transition: color .18s, border-color .18s; white-space: nowrap;
+  font-family: var(--font-body);
+}
+.tab-btn:hover { color: var(--color-text); }
+.tab-btn.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+
+/* MAIN */
+main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+/* SECTION */
+.section { display: none; }
+.section.active { display: block; }
+
+.section-title {
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 600;
+  color: var(--color-text); margin-bottom: 6px;
+}
+.section-desc {
+  font-size: 13.5px; color: var(--color-text-muted); margin-bottom: 24px; max-width: 70ch;
+}
+
+/* CHAPTER GROUP */
+.chapter { margin-bottom: 36px; }
+.chapter-title {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--color-text-faint);
+  margin-bottom: 12px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+/* FORMULA GRID */
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 14px;
+}
+
+/* FORMULA CARD */
+.card {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .2s;
+}
+.card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.card.hidden { display: none; }
+
+.card-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.card-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 5px;
+}
+.card-name {
+  font-weight: 600; font-size: 14px; line-height: 1.3; color: var(--color-text);
+}
+
+.card-formula {
+  background: var(--color-surface-offset);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px; margin-bottom: 12px;
+  overflow-x: auto; text-align: center;
+}
+.card-formula .katex-display { margin: 0 !important; }
+
+.card-use {
+  font-size: 13px; color: var(--color-text-muted); margin-bottom: 8px;
+  line-height: 1.5;
+}
+.card-use strong { color: var(--color-text); font-weight: 600; }
+
+.card-footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  background: var(--color-tag-bg); color: var(--color-tag-text);
+  font-size: 11px; font-weight: 500; padding: 2px 8px;
+  border-radius: 10px; letter-spacing: .02em;
+}
+.tag.warn { background: #fef3e2; color: #a05000; }
+[data-theme="dark"] .tag.warn { background: #3a2a10; color: #e89040; }
+.card-note {
+  font-size: 12.5px; color: var(--color-text-faint);
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--color-divider); line-height: 1.5;
+}
+
+/* Color dots per theme */
+.dot-gaz { background: var(--color-accent-5); }
+.dot-iso { background: var(--color-accent-2); }
+.dot-adia { background: var(--color-accent-3); }
+.dot-p1 { background: var(--color-accent-1); }
+.dot-p2 { background: var(--color-accent-4); }
+.dot-machine { background: #b52a2a; }
+.dot-transfert { background: #2a7a7a; }
+[data-theme="dark"] .dot-machine { background: #e06060; }
+[data-theme="dark"] .dot-transfert { background: #4faaaa; }
+
+/* SEARCH empty state */
+.empty-search { text-align: center; padding: 60px 20px; color: var(--color-text-faint); }
+.empty-search svg { margin: 0 auto 16px; }
+.empty-search p { font-size: 15px; }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  header { padding: 0 16px; }
+  main { padding: 20px 16px 50px; }
+  .tab-btn { padding: 10px 14px; font-size: 12px; }
+  .header-inner { gap: 10px; }
+  .logo span { display: none; }
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: oklch(0.1 0.01 80 / 0.55);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.16,1,0.3,1);
+}
+.modal-overlay.open {
+  opacity: 1; pointer-events: all;
+}
+.modal-box {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px oklch(0.1 0.01 80 / 0.25);
+  max-width: 620px; width: 100%;
+  max-height: 90dvh; overflow-y: auto;
+  padding: 32px 36px;
+  transform: scale(0.94) translateY(12px);
+  transition: transform 0.24s cubic-bezier(0.16,1,0.3,1);
+  position: relative;
+}
+.modal-overlay.open .modal-box {
+  transform: scale(1) translateY(0);
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--color-surface-offset); border: none;
+  border-radius: 50%; width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-muted); cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.modal-close:hover { background: var(--color-border); color: var(--color-text); }
+.modal-dot-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.modal-dot {
+  width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+}
+.modal-title {
+  font-family: var(--font-display); font-size: 1.35rem; font-weight: 600;
+  color: var(--color-text); line-height: 1.25;
+}
+.modal-formula {
+  background: var(--color-surface-offset);
+  border-radius: 12px; padding: 24px 20px;
+  margin-bottom: 20px; overflow-x: auto; text-align: center;
+  font-size: 1.2em;
+}
+.modal-formula .katex-display { margin: 0 !important; }
+.modal-section-label {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--color-text-faint);
+  margin-bottom: 6px; margin-top: 18px;
+}
+.modal-use {
+  font-size: 15px; color: var(--color-text-muted); line-height: 1.65;
+}
+.modal-use strong { color: var(--color-text); }
+.modal-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.modal-note {
+  font-size: 13.5px; color: var(--color-text-faint);
+  background: var(--color-surface-offset);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px; margin-top: 18px; line-height: 1.6;
+}
+/* Card pointer + hover cue */
+.card {
+  cursor: pointer;
+}
+.card::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  transition: border-color 0.18s;
+  pointer-events: none;
+}
+.card { position: relative; }
+.card:hover::after { border-color: var(--color-primary); }
+
+/* Scroll lock */
+body.modal-open { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .modal-box { padding: 22px 18px; border-radius: 14px; }
+  .modal-title { font-size: 1.15rem; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3h18v4H3zM3 10h7v11H3zM14 10h7v11h-7z"/>
+        <path d="M7 14h0M17 14h0" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>Formulaire Thermo PT</span>
+    </a>
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="search" placeholder="Rechercher une formule…" autocomplete="off">
+    </div>
+    <div class="header-right">
+      <button class="theme-btn" data-theme-toggle aria-label="Changer le thème">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-tabs-inner">
+    <button class="tab-btn active" data-tab="gaz">Gaz parfaits</button>
+    <button class="tab-btn" data-tab="p1">1er principe</button>
+    <button class="tab-btn" data-tab="p2">2e principe</button>
+    <button class="tab-btn" data-tab="machines">Machines thermiques</button>
+    <button class="tab-btn" data-tab="transfert">Transferts thermiques</button>
+    <button class="tab-btn" data-tab="methode">Méthode &amp; Unités</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===================== TAB: GAZ PARFAITS ===================== -->
+<section class="section active" id="tab-gaz">
+  <h1 class="section-title">Gaz parfaits</h1>
+  <p class="section-desc">Relations d'état, grandeurs thermodynamiques et transformations usuelles. Valables uniquement pour un gaz parfait (comportement idéal).</p>
+
+  <div class="chapter">
+    <div class="chapter-title">Relations fondamentales</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="équation état gaz parfait pression volume température">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Équation d'état du gaz parfait</div></div>
+        <div class="card-formula">$$PV = nRT$$</div>
+        <div class="card-use"><strong>Toujours applicable</strong> pour relier $P$, $V$, $T$ d'un gaz parfait.</div>
+        <div class="card-footer">
+          <span class="tag">$P$ en Pa</span><span class="tag">$V$ en m³</span><span class="tag">$n$ en mol</span><span class="tag">$R = 8{,}314$ J·mol⁻¹·K⁻¹</span>
+        </div>
+        <div class="card-note">Forme massique : $Pv = rT$ avec $r = R/M$ (J·kg⁻¹·K⁻¹), $M$ = masse molaire.</div>
+      </div>
+
+      <div class="card" data-keywords="relation mayer capacité thermique Cp Cv r">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Relation de Mayer</div></div>
+        <div class="card-formula">$$C_p - C_v = R \quad \text{(molaire)}$$</div>
+        <div class="card-use"><strong>Pour tout gaz parfait.</strong> Relier $C_p$ et $C_v$ molaires.</div>
+        <div class="card-footer"><span class="tag">$C_p, C_v$ en J·mol⁻¹·K⁻¹</span></div>
+        <div class="card-note">Forme massique : $c_p - c_v = r$. Coefficient $\gamma = C_p/C_v$ : monoatomique $\gamma = 5/3$, diatomique $\gamma = 7/5 = 1{,}4$.</div>
+      </div>
+
+      <div class="card" data-keywords="énergie interne enthalpie variation température">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Énergie interne & enthalpie (gaz parfait)</div></div>
+        <div class="card-formula">$$\Delta U = nC_v\,\Delta T \qquad \Delta H = nC_p\,\Delta T$$</div>
+        <div class="card-use"><strong>Gaz parfait uniquement :</strong> $U$ et $H$ ne dépendent que de $T$ (théorème de Joule).</div>
+        <div class="card-footer"><span class="tag">J</span><span class="tag warn">Gaz parfait uniquement</span></div>
+        <div class="card-note">Pour un gaz réel, $\Delta U$ dépend aussi de $V$ ou $P$.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Transformations d'un gaz parfait</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="isotherme température constante travail chaleur">
+        <div class="card-header"><div class="card-dot dot-iso"></div><div class="card-name">Transformation isotherme ($T = \text{cste}$)</div></div>
+        <div class="card-formula">$$PV = \text{cste} \qquad W = nRT\ln\!\frac{V_1}{V_2}$$</div>
+        <div class="card-use"><strong>Quand la température est imposée constante.</strong> Puisque $\Delta U = 0$, on a $Q = -W$.</div>
+        <div class="card-footer"><span class="tag">$\Delta U = 0$</span><span class="tag">$\Delta H = 0$</span><span class="tag">$Q = -W$</span></div>
+        <div class="card-note">Convention récepteur : $W > 0$ si travail reçu. $W = nRT\ln(P_2/P_1)$ aussi valable.</div>
+      </div>
+
+      <div class="card" data-keywords="isochore volume constant chaleur énergie interne">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Transformation isochore ($V = \text{cste}$)</div></div>
+        <div class="card-formula">$$W = 0 \qquad Q = \Delta U = nC_v\,\Delta T$$</div>
+        <div class="card-use"><strong>Volume constant</strong> (enceinte rigide). Toute la chaleur modifie l'énergie interne.</div>
+        <div class="card-footer"><span class="tag">$W = 0$</span><span class="tag">$P/T = \text{cste}$</span></div>
+      </div>
+
+      <div class="card" data-keywords="isobare pression constante chaleur enthalpie travail">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Transformation isobare ($P = \text{cste}$)</div></div>
+        <div class="card-formula">$$W = -P\Delta V = -nR\Delta T \qquad Q = \Delta H = nC_p\,\Delta T$$</div>
+        <div class="card-use"><strong>Pression imposée constante</strong> (contact avec atmosphère, piston libre). La chaleur échangée est l'enthalpie.</div>
+        <div class="card-footer"><span class="tag">$V/T = \text{cste}$</span><span class="tag">$Q = \Delta H$</span></div>
+        <div class="card-note">Le travail est dit travail des forces de pression : $W = -P\Delta V$.</div>
+      </div>
+
+      <div class="card" data-keywords="adiabatique réversible isentropique Laplace loi">
+        <div class="card-header"><div class="card-dot dot-adia"></div><div class="card-name">Adiabatique réversible (lois de Laplace)</div></div>
+        <div class="card-formula">$$PV^\gamma = \text{cste} \quad TV^{\gamma-1} = \text{cste} \quad TP^{\frac{1-\gamma}{\gamma}} = \text{cste}$$</div>
+        <div class="card-use"><strong>Transformation sans échange de chaleur ET réversible.</strong> On l'applique aux compressions/détentes rapides ou isolées thermiquement.</div>
+        <div class="card-footer"><span class="tag">$Q = 0$</span><span class="tag">$\Delta S = 0$</span><span class="tag warn">Réversible</span></div>
+        <div class="card-note">$W = \Delta U = nC_v\Delta T$ (1er principe, $Q=0$). Si irréversible, les lois de Laplace ne s'appliquent PAS.</div>
+      </div>
+
+      <div class="card" data-keywords="polytropique transformation générale indice">
+        <div class="card-header"><div class="card-dot dot-adia"></div><div class="card-name">Transformation polytropique</div></div>
+        <div class="card-formula">$$PV^k = \text{cste}$$</div>
+        <div class="card-use"><strong>Généralisation :</strong> $k=1$ → isotherme, $k=\gamma$ → adiabatique réversible, $k=0$ → isobare, $k\to\infty$ → isochore.</div>
+        <div class="card-footer"><span class="tag">$k$ = indice polytropique</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Tableau récapitulatif des transformations</div>
+    <div class="formula-grid">
+      <div class="card" data-keywords="tableau récapitulatif transformations">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Résumé — Variables conservées</div></div>
+        <div class="card-formula" style="text-align:left; font-size:13px;">
+          $$\begin{array}{lllll}
+          \textbf{Transf.} & \textbf{Cste} & \Delta U & W & Q \\
+          \hline
+          \text{Isotherme} & T & 0 & nRT\ln\frac{V_1}{V_2} & -W \\
+          \text{Isochore} & V & nC_v\Delta T & 0 & \Delta U \\
+          \text{Isobare} & P & nC_v\Delta T & -nR\Delta T & nC_p\Delta T \\
+          \text{Adiab. rév.} & S & nC_v\Delta T & \Delta U & 0 \\
+          \end{array}$$
+        </div>
+        <div class="card-use">Convention : $W > 0$ si travail reçu par le système (convention récepteur).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB: 1ER PRINCIPE ===================== -->
+<section class="section" id="tab-p1">
+  <h1 class="section-title">Premier principe de la thermodynamique</h1>
+  <p class="section-desc">Conservation de l'énergie. S'applique à tout système, pas uniquement aux gaz parfaits.</p>
+
+  <div class="chapter">
+    <div class="chapter-title">Système fermé</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="premier principe système fermé énergie interne travail chaleur">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">1er principe — Système fermé</div></div>
+        <div class="card-formula">$$\Delta U = W + Q$$</div>
+        <div class="card-use"><strong>Toujours.</strong> Bilan d'énergie d'un système fermé entre deux états. $W$ = travail reçu, $Q$ = chaleur reçue.</div>
+        <div class="card-footer"><span class="tag">Convention récepteur</span><span class="tag">J</span></div>
+        <div class="card-note">Attention : certains livres utilisent $\Delta U = Q - W$ (convention moteur, $W$ = travail fourni).</div>
+      </div>
+
+      <div class="card" data-keywords="travail mécanique pression volume intégrale">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Travail des forces de pression</div></div>
+        <div class="card-formula">$$\delta W = -P_\text{ext}\,dV \quad \Rightarrow \quad W = -\int_1^2 P_\text{ext}\,dV$$</div>
+        <div class="card-use"><strong>Travail reçu</strong> lors d'une variation de volume. Pour une transformation réversible, $P_\text{ext} = P$.</div>
+        <div class="card-footer"><span class="tag">$W > 0$ si compression</span><span class="tag warn">$P_\text{ext}$ si irréversible</span></div>
+      </div>
+
+      <div class="card" data-keywords="enthalpie définition variation">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Enthalpie</div></div>
+        <div class="card-formula">$$H = U + PV \qquad \Delta H = \Delta U + \Delta(PV)$$</div>
+        <div class="card-use"><strong>Transformation isobare réversible :</strong> $Q = \Delta H$. Utile pour les réactions chimiques et les changements d'état à pression constante.</div>
+        <div class="card-footer"><span class="tag">J</span><span class="tag">$Q_{P} = \Delta H$</span></div>
+      </div>
+
+      <div class="card" data-keywords="énergie interne enthalpie gaz parfait Joule">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Fonctions d'état des gaz parfaits</div></div>
+        <div class="card-formula">$$dU = nC_v\,dT \qquad dH = nC_p\,dT$$</div>
+        <div class="card-use"><strong>Gaz parfait uniquement</strong> (théorème de Joule). $U$ et $H$ ne dépendent que de $T$, quelle que soit la transformation.</div>
+        <div class="card-footer"><span class="tag warn">Gaz parfait uniquement</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Système ouvert en régime permanent</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="système ouvert régime permanent bilan enthalpique débit">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Bilan énergétique — Système ouvert</div></div>
+        <div class="card-formula">$$\dot{H}_s - \dot{H}_e = \dot{P} + \dot{Q}$$</div>
+        <div class="card-use"><strong>En régime permanent</strong> (machines, échangeurs, turbines). $\dot{P}$ = puissance mécanique utile échangée, $\dot{Q}$ = puissance thermique reçue.</div>
+        <div class="card-footer"><span class="tag">W</span><span class="tag">Régime permanent</span></div>
+        <div class="card-note">Avec termes cinétiques et potentiels si nécessaire : $\dot{H}_s - \dot{H}_e + \dot{m}\Delta(\frac{v^2}{2} + gz) = \dot{P} + \dot{Q}$.</div>
+      </div>
+
+      <div class="card" data-keywords="compresseur turbine échangeur travail isentropique">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Compresseur / Turbine (adiabatique)</div></div>
+        <div class="card-formula">$$\dot{P} = \dot{m}(h_s - h_e) = \dot{m}\,C_p(T_s - T_e)$$</div>
+        <div class="card-use"><strong>Machine adiabatique</strong> ($\dot{Q} = 0$). Turbine : $\dot{P} < 0$ (fournit de l'énergie). Compresseur : $\dot{P} > 0$ (consomme).</div>
+        <div class="card-footer"><span class="tag">W</span><span class="tag">$\dot{Q}=0$</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Changements d'état</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="chaleur latente changement état fusion vaporisation">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Chaleur latente de changement d'état</div></div>
+        <div class="card-formula">$$Q = m \cdot L$$</div>
+        <div class="card-use"><strong>À température et pression constantes.</strong> $L$ = chaleur latente massique (J·kg⁻¹).</div>
+        <div class="card-footer"><span class="tag">$L_\text{fusion eau} \approx 334$ kJ·kg⁻¹</span><span class="tag">$L_\text{vap eau} \approx 2{,}26$ MJ·kg⁻¹</span></div>
+        <div class="card-note">$\Delta T = 0$ pendant le changement d'état (corps pur à pression fixée).</div>
+      </div>
+
+      <div class="card" data-keywords="capacité thermique massique chaleur sensible">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Chaleur sensible</div></div>
+        <div class="card-formula">$$Q = mc\,\Delta T$$</div>
+        <div class="card-use"><strong>Sans changement de phase.</strong> $c$ = capacité thermique massique (J·kg⁻¹·K⁻¹).</div>
+        <div class="card-footer"><span class="tag">$c_\text{eau} = 4{,}18$ kJ·kg⁻¹·K⁻¹</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB: 2E PRINCIPE ===================== -->
+<section class="section" id="tab-p2">
+  <h1 class="section-title">Deuxième principe — Entropie</h1>
+  <p class="section-desc">Irréversibilité, sens des transformations, et calcul des variations d'entropie.</p>
+
+  <div class="chapter">
+    <div class="chapter-title">Énoncé et bilan d'entropie</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="deuxième principe entropie création échange irréversible">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">Bilan d'entropie — Système fermé</div></div>
+        <div class="card-formula">$$\Delta S = S_\text{éch} + S_\text{créée} = \frac{Q}{T_\text{ext}} + S_\text{créée} \quad \text{avec } S_\text{créée} \geq 0$$</div>
+        <div class="card-use"><strong>Toujours.</strong> Identifier la nature de la transformation : $S_\text{créée} = 0$ ↔ réversible ; $S_\text{créée} > 0$ ↔ irréversible.</div>
+        <div class="card-footer"><span class="tag">J·K⁻¹</span><span class="tag">$S_\text{créée} \geq 0$ toujours</span></div>
+        <div class="card-note">Si plusieurs sources : $S_\text{éch} = \sum_i Q_i/T_i$. Pour un système adiabatique : $\Delta S = S_\text{créée} \geq 0$.</div>
+      </div>
+
+      <div class="card" data-keywords="inégalité Clausius entropie irréversibilité">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">Inégalité de Clausius</div></div>
+        <div class="card-formula">$$\Delta S \geq \frac{Q}{T_\text{ext}}$$</div>
+        <div class="card-use"><strong>Critère d'irréversibilité.</strong> Égalité si réversible ; inégalité stricte si irréversible.</div>
+        <div class="card-footer"><span class="tag">Équivalent au 2e principe</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Variation d'entropie d'un gaz parfait</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="entropie gaz parfait variation température volume">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">$\Delta S$ gaz parfait — Variables $T, V$</div></div>
+        <div class="card-formula">$$\Delta S = nC_v\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$$</div>
+        <div class="card-use"><strong>Gaz parfait, toute transformation.</strong> Utiliser quand $T$ et $V$ sont connues.</div>
+        <div class="card-footer"><span class="tag warn">Gaz parfait</span><span class="tag">J·K⁻¹</span></div>
+      </div>
+
+      <div class="card" data-keywords="entropie gaz parfait variation température pression">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">$\Delta S$ gaz parfait — Variables $T, P$</div></div>
+        <div class="card-formula">$$\Delta S = nC_p\ln\frac{T_2}{T_1} - nR\ln\frac{P_2}{P_1}$$</div>
+        <div class="card-use"><strong>Gaz parfait, toute transformation.</strong> Utiliser quand $T$ et $P$ sont connues (souvent plus pratique).</div>
+        <div class="card-footer"><span class="tag warn">Gaz parfait</span><span class="tag">J·K⁻¹</span></div>
+      </div>
+
+      <div class="card" data-keywords="entropie solide liquide incompressible">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">$\Delta S$ solide ou liquide incompressible</div></div>
+        <div class="card-formula">$$\Delta S = mc\ln\frac{T_2}{T_1}$$</div>
+        <div class="card-use"><strong>Corps condensé</strong> (eau, métal…). $c$ = capacité thermique massique.</div>
+        <div class="card-footer"><span class="tag">J·K⁻¹</span></div>
+      </div>
+
+      <div class="card" data-keywords="entropie changement état chaleur latente">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">$\Delta S$ lors d'un changement d'état</div></div>
+        <div class="card-formula">$$\Delta S = \frac{mL}{T_\text{chgt}}$$</div>
+        <div class="card-use"><strong>Changement d'état réversible</strong> à température $T_\text{chgt}$ (cste) et pression fixée.</div>
+        <div class="card-footer"><span class="tag">J·K⁻¹</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Vérifications et cas particuliers</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="adiabatique réversible isentropique entropie nulle">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">Transformation isentropique</div></div>
+        <div class="card-formula">$$\Delta S = 0 \quad \Leftrightarrow \quad \text{adiabatique réversible}$$</div>
+        <div class="card-use"><strong>Adiabatique ET réversible :</strong> $S_\text{créée} = 0$ et $Q = 0$ donc $\Delta S = 0$. C'est la base des lois de Laplace.</div>
+        <div class="card-footer"><span class="tag">$Q = 0$ et $S_\text{créée} = 0$</span></div>
+      </div>
+
+      <div class="card" data-keywords="mélange irréversibilité thermalisation entropie créée">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">Entropie créée — Thermalisation</div></div>
+        <div class="card-formula">$$S_\text{créée} = \Delta S_\text{syst} - \frac{Q}{T_\text{ext}} \geq 0$$</div>
+        <div class="card-use"><strong>Calculer l'irréversibilité</strong> d'un processus en comparant $\Delta S$ calculé à $Q/T_\text{ext}$.</div>
+        <div class="card-footer"><span class="tag">Toujours $\geq 0$</span></div>
+        <div class="card-note">Exemple : mélange de deux fluides à des températures différentes → $S_\text{créée} > 0$.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB: MACHINES ===================== -->
+<section class="section" id="tab-machines">
+  <h1 class="section-title">Machines thermiques et cycles</h1>
+  <p class="section-desc">Moteurs, réfrigérateurs, pompes à chaleur, et cycles idéaux. Sources à $T_c$ (chaude) et $T_f$ (froide).</p>
+
+  <div class="chapter">
+    <div class="chapter-title">Moteur ditherme</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="moteur rendement travail chaleur source chaude froide">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Rendement d'un moteur thermique</div></div>
+        <div class="card-formula">$$\eta = \frac{|W|}{|Q_c|} = 1 - \frac{|Q_f|}{|Q_c|}$$</div>
+        <div class="card-use"><strong>Moteur ditherme :</strong> reçoit $Q_c$ de la source chaude, fournit travail $|W|$, rejette $|Q_f|$ à la source froide.</div>
+        <div class="card-footer"><span class="tag">$0 \leq \eta \leq 1$</span><span class="tag">Adimensionnel</span></div>
+        <div class="card-note">Bilan : $|W| = |Q_c| - |Q_f|$ (1er principe). On prend les valeurs absolues pour le rendement.</div>
+      </div>
+
+      <div class="card" data-keywords="Carnot rendement maximum efficacité thermodynamique">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Rendement de Carnot (maximum)</div></div>
+        <div class="card-formula">$$\eta_\text{Carnot} = 1 - \frac{T_f}{T_c}$$</div>
+        <div class="card-use"><strong>Borne supérieure</strong> du rendement de tout moteur ditherme. Atteint uniquement par un cycle de Carnot (réversible).</div>
+        <div class="card-footer"><span class="tag">$T$ en Kelvin</span><span class="tag warn">$\eta \leq \eta_\text{Carnot}$</span></div>
+        <div class="card-note">Conséquence du 2e principe. Plus l'écart $T_c - T_f$ est grand, plus le rendement potentiel est élevé.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Réfrigérateur et pompe à chaleur</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="réfrigérateur COP efficacité frigorigène travail">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Réfrigérateur — COP frigorigène</div></div>
+        <div class="card-formula">$$e_f = \frac{|Q_f|}{|W|} = \frac{|Q_f|}{|Q_c| - |Q_f|}$$</div>
+        <div class="card-use"><strong>Refroidir la source froide</strong> (cave, congélateur). Le COP peut être $> 1$.</div>
+        <div class="card-footer"><span class="tag">$e_f \geq 0$</span></div>
+        <div class="card-note">COP de Carnot : $e_{f,\text{Carnot}} = \dfrac{T_f}{T_c - T_f}$ — borne supérieure.</div>
+      </div>
+
+      <div class="card" data-keywords="pompe chaleur COP chauffage source chaude">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Pompe à chaleur — COP calorifique</div></div>
+        <div class="card-formula">$$e_c = \frac{|Q_c|}{|W|} = e_f + 1$$</div>
+        <div class="card-use"><strong>Chauffer la source chaude</strong> (maison). COP toujours $> 1$ : on fournit plus d'énergie thermique que d'énergie électrique.</div>
+        <div class="card-footer"><span class="tag">$e_c = e_f + 1 > 1$</span></div>
+        <div class="card-note">COP de Carnot : $e_{c,\text{Carnot}} = \dfrac{T_c}{T_c - T_f}$.</div>
+      </div>
+
+      <div class="card" data-keywords="relation COP moteur réfrigérateur pompe chaleur">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Relations entre $\eta$, $e_f$ et $e_c$</div></div>
+        <div class="card-formula">$$e_c = e_f + 1 \qquad \eta \cdot e_c \leq 1$$</div>
+        <div class="card-use"><strong>Relier les coefficients.</strong> Le produit $\eta \cdot e_c = 1$ uniquement pour des machines de Carnot.</div>
+        <div class="card-footer"><span class="tag">Identité thermodynamique</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Cycle de Carnot</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="cycle Carnot étapes isotherme adiabatique">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Cycle de Carnot — 4 étapes</div></div>
+        <div class="card-formula">
+          $$1\xrightarrow{\text{isoth. }T_c} 2\xrightarrow{\text{adia. rév.}} 3\xrightarrow{\text{isoth. }T_f} 4\xrightarrow{\text{adia. rév.}} 1$$
+        </div>
+        <div class="card-use"><strong>Cycle réversible de référence.</strong> Donne le rendement maximum entre $T_f$ et $T_c$.</div>
+        <div class="card-footer"><span class="tag">Réversible</span><span class="tag">$\eta = 1 - T_f/T_c$</span></div>
+        <div class="card-note">Les 4 étapes : (1→2) Isotherme à $T_c$ : reçoit $Q_c$ ; (2→3) Adiabatique réversible ; (3→4) Isotherme à $T_f$ : cède $|Q_f|$ ; (4→1) Adiabatique réversible.</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="chapter">
+    <div class="chapter-title">Organes des machines thermiques</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="compresseur adiabatique isentropique travail temperature pression">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Compresseur (adiabatique rev.)</div></div>
+        <div class="card-formula">$$\frac{T_s}{T_e} = \left(\frac{P_s}{P_e}\right)^{\!\frac{\gamma-1}{\gamma}} \qquad \dot{P}_c = \dot{m}\,C_p(T_s - T_e) > 0$$</div>
+        <div class="card-use"><strong>Comprime un gaz</strong> en lui fournissant du travail. Transformation isentropique ($Q=0$, reversible). $T_s > T_e$, $P_s > P_e$.</div>
+        <div class="card-footer"><span class="tag">Recoit du travail</span><span class="tag warn">Adiabatique reversible</span></div>
+        <div class="card-note">Rendement isentropique reel : $\eta_{is,c} = (h_{s,is}-h_e)/(h_s-h_e) \leq 1$. Penalise les irreversibilites internes (frottements).</div>
+      </div>
+
+      <div class="card" data-keywords="turbine detente adiabatique isentropique travail fourni">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Turbine (adiabatique rev.)</div></div>
+        <div class="card-formula">$$\frac{T_s}{T_e} = \left(\frac{P_s}{P_e}\right)^{\!\frac{\gamma-1}{\gamma}} \qquad \dot{P}_t = \dot{m}\,C_p(T_s - T_e) < 0$$</div>
+        <div class="card-use"><strong>Detend un gaz</strong> en fournissant du travail. $T_s < T_e$, $P_s < P_e$. Puissance negative : la turbine <em>produit</em> du travail.</div>
+        <div class="card-footer"><span class="tag">Fournit du travail</span><span class="tag warn">Adiabatique reversible</span></div>
+        <div class="card-note">Rendement isentropique : $\eta_{is,t} = (h_e - h_s)/(h_e - h_{s,is}) \leq 1$. Typiquement 0,85 a 0,92 en pratique.</div>
+      </div>
+
+      <div class="card" data-keywords="pompe liquide incompressible travail Rankine">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Pompe (liquide incompressible)</div></div>
+        <div class="card-formula">$$\dot{P}_p = \dot{m}\,v_\ell\,(P_s - P_e) \qquad (v_\ell = 1/\rho = \text{cste})$$</div>
+        <div class="card-use"><strong>Eleve la pression d&#39;un liquide.</strong> Travail tres faible devant celui de la turbine car $v_\ell$ est petit. Adiabatique reversible.</div>
+        <div class="card-footer"><span class="tag">$v_\ell$ en m3/kg</span><span class="tag">$\dot{P}_p \ll \dot{P}_t$</span></div>
+      </div>
+
+      <div class="card" data-keywords="condenseur echangeur isobare rejet chaleur liquefaction">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Condenseur (isobare, $\dot{P}=0$)</div></div>
+        <div class="card-formula">$$\dot{Q}_{cond} = \dot{m}(h_e - h_s) < 0$$</div>
+        <div class="card-use"><strong>Refroidit et liquefie</strong> le fluide frigorigene a pression constante. Le fluide cede de la chaleur a la source froide (ou l&#39;ambiance).</div>
+        <div class="card-footer"><span class="tag">Isobare</span><span class="tag">$\dot{P} = 0$</span><span class="tag">$h_s &lt; h_e$</span></div>
+      </div>
+
+      <div class="card" data-keywords="evaporateur isobare absorption chaleur vaporisation frigorigene">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Evaporateur (isobare, $\dot{P}=0$)</div></div>
+        <div class="card-formula">$$\dot{Q}_{evap} = \dot{m}(h_s - h_e) > 0$$</div>
+        <div class="card-use"><strong>Vaporise</strong> le fluide en absorbant de la chaleur a la source froide. C&#39;est l&#39;effet utile d&#39;un refrigerateur ou d&#39;une PAC.</div>
+        <div class="card-footer"><span class="tag">Isobare</span><span class="tag">$\dot{P} = 0$</span><span class="tag">$h_s > h_e$</span></div>
+      </div>
+
+      <div class="card" data-keywords="detendeur laminage isenthalpique valve clapet">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Detendeur / Valve de laminage</div></div>
+        <div class="card-formula">$$h_e = h_s \qquad (\text{isenthalpique})$$</div>
+        <div class="card-use"><strong>Abaisse la pression</strong> sans echange de travail ni de chaleur. Transformation <em>irreversible</em> : entropie creee par frottements internes.</div>
+        <div class="card-footer"><span class="tag">$\dot{P} = 0$</span><span class="tag">$\dot{Q} = 0$</span><span class="tag warn">Irreversible</span></div>
+        <div class="card-note">Contrairement a la turbine : aucun travail n&#39;est recupere. $\Delta S > 0$ : destruction d&#39;exergie.</div>
+      </div>
+
+      <div class="card" data-keywords="chaudiere generateur vapeur isobare apport chaleur">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Chaudiere / Generateur de vapeur</div></div>
+        <div class="card-formula">$$\dot{Q}_{ch} = \dot{m}(h_s - h_e) > 0$$</div>
+        <div class="card-use"><strong>Vaporise et surchauffe</strong> le fluide a pression constante (combustion, solaire…). Isobare, sans travail utile.</div>
+        <div class="card-footer"><span class="tag">Isobare</span><span class="tag">$\dot{P} = 0$</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Cycle de Rankine (vapeur) et rendements reels</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="Rankine cycle vapeur turbine pompe condenseur chaudiere rendement">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Cycle de Rankine — Bilan global</div></div>
+        <div class="card-formula">$$\eta = \frac{|w_t| - w_p}{q_{ch}} = \frac{(h_3-h_4)-(h_2-h_1)}{h_3-h_2}$$</div>
+        <div class="card-use"><strong>Centrale a vapeur — 4 etapes :</strong> (1&#8594;2) Pompe ; (2&#8594;3) Chaudiere ; (3&#8594;4) Turbine ; (4&#8594;1) Condenseur.</div>
+        <div class="card-footer"><span class="tag">$w_p \ll w_t$</span><span class="tag">Fluide reel</span></div>
+        <div class="card-note">Titre de vapeur en sortie turbine : $x_4 = (h_4 - h_{4,\ell})/(h_{4,v} - h_{4,\ell})$. Doit rester $> 0{,}85$ pour proteger les aubes.</div>
+      </div>
+
+      <div class="card" data-keywords="rendement isentropique turbine compresseur reel irreversibilite">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Rendement isentropique (organe reel)</div></div>
+        <div class="card-formula">$$\eta_{is,t} = \frac{h_e - h_s}{h_e - h_{s,is}} \leq 1 \qquad \eta_{is,c} = \frac{h_{s,is} - h_e}{h_s - h_e} \leq 1$$</div>
+        <div class="card-use"><strong>Prendre en compte les irreversibilites</strong> (frottements, turbulences). $h_{s,is}$ = enthalpie de sortie si transformation isentropique.</div>
+        <div class="card-footer"><span class="tag warn">Turbine : typ. 0,85&#8211;0,92</span><span class="tag warn">Compresseur : typ. 0,75&#8211;0,88</span></div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- ===================== TAB: TRANSFERTS ===================== -->
+<section class="section" id="tab-transfert">
+  <h1 class="section-title">Transferts thermiques</h1>
+  <p class="section-desc">Conduction, convection, rayonnement. Régimes permanent et transitoire.</p>
+
+  <div class="chapter">
+    <div class="chapter-title">Conduction — Loi de Fourier</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="Fourier densité flux thermique conductivité gradient">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Loi de Fourier (vecteur densité de flux)</div></div>
+        <div class="card-formula">$$\vec{j} = -\lambda\,\vec{\nabla}T$$</div>
+        <div class="card-use"><strong>Toujours en conduction.</strong> Le flux va du chaud vers le froid (signe $-$). $\lambda$ = conductivité thermique du matériau.</div>
+        <div class="card-footer"><span class="tag">$\vec{j}$ en W·m⁻²</span><span class="tag">$\lambda$ en W·m⁻¹·K⁻¹</span></div>
+      </div>
+
+      <div class="card" data-keywords="flux thermique puissance section surface 1D">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Flux thermique (1D cartésien)</div></div>
+        <div class="card-formula">$$\Phi = -\lambda S\,\frac{dT}{dx}$$</div>
+        <div class="card-use"><strong>Géométrie plane, conduction 1D.</strong> $S$ = section transversale, $\Phi$ = puissance (W) transférée.</div>
+        <div class="card-footer"><span class="tag">$\Phi$ en W</span><span class="tag">$S$ en m²</span></div>
+      </div>
+
+      <div class="card" data-keywords="équation chaleur diffusion thermique Laplacien">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Équation de la chaleur</div></div>
+        <div class="card-formula">$$\frac{\partial T}{\partial t} = D\,\nabla^2 T \qquad D = \frac{\lambda}{\rho c}$$</div>
+        <div class="card-use"><strong>En régime transitoire, sans source.</strong> $D$ = diffusivité thermique (m²·s⁻¹), $\rho$ = masse volumique, $c$ = capacité thermique massique.</div>
+        <div class="card-footer"><span class="tag">$D$ en m²·s⁻¹</span><span class="tag">Régime transitoire</span></div>
+        <div class="card-note">En 1D cartésien : $\partial T/\partial t = D\,\partial^2 T/\partial x^2$. En régime permanent : $\nabla^2 T = 0$.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Résistances thermiques — Régime permanent</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="résistance thermique plaque plane paroi épaisseur">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Plaque plane — Résistance thermique</div></div>
+        <div class="card-formula">$$R_{th} = \frac{e}{\lambda S} \qquad \Phi = \frac{\Delta T}{R_{th}}$$</div>
+        <div class="card-use"><strong>Paroi plane</strong> d'épaisseur $e$, section $S$, conductivité $\lambda$. Analogue à la résistance électrique ($U \leftrightarrow \Delta T$, $I \leftrightarrow \Phi$).</div>
+        <div class="card-footer"><span class="tag">$R_{th}$ en K·W⁻¹</span><span class="tag">$T(x)$ linéaire</span></div>
+        <div class="card-note">Profil de température : $T(x) = T_1 + (T_2-T_1)\,x/e$ (linéaire en régime permanent).</div>
+      </div>
+
+      <div class="card" data-keywords="cylindre creux résistance thermique rayon logarithme">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Cylindre creux — Résistance thermique</div></div>
+        <div class="card-formula">$$R_{th} = \frac{\ln(R_2/R_1)}{2\pi\lambda L}$$</div>
+        <div class="card-use"><strong>Cylindre creux</strong> de rayons $R_1$ (intérieur) et $R_2$ (extérieur), longueur $L$. Flux radial.</div>
+        <div class="card-footer"><span class="tag">K·W⁻¹</span><span class="tag">$T(r) = A + B\ln r$</span></div>
+      </div>
+
+      <div class="card" data-keywords="sphère creuse demi-sphère résistance thermique radiale">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Sphère creuse — Résistance thermique</div></div>
+        <div class="card-formula">$$R_{th} = \frac{1}{4\pi\lambda}\!\left(\frac{1}{R_1} - \frac{1}{R_2}\right)$$</div>
+        <div class="card-use"><strong>Sphère creuse</strong> (flux radial). Pour une <strong>demi-sphère</strong>, multiplier $R_{th}$ par 2.</div>
+        <div class="card-footer"><span class="tag">K·W⁻¹</span><span class="tag">$T(r) = A + B/r$</span></div>
+        <div class="card-note">Surface de la demi-sphère (courbe) : $2\pi r^2$. Flux sortant : $\Phi = j_r(r)\times 2\pi r^2$.</div>
+      </div>
+
+      <div class="card" data-keywords="résistances série parallèle association thermique">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Association de résistances thermiques</div></div>
+        <div class="card-formula">$$R_\text{série} = \sum_i R_i \qquad \frac{1}{R_\text{parallèle}} = \sum_i \frac{1}{R_i}$$</div>
+        <div class="card-use"><strong>Parois multicouches</strong> (série) ou surfaces parallèles (parallèle). Même loi qu'en électricité.</div>
+        <div class="card-footer"><span class="tag">Même flux en série</span><span class="tag">Même $\Delta T$ en parallèle</span></div>
+      </div>
+
+      <div class="card" data-keywords="convection Newton coefficient échange résistance convective">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Convection — Loi de Newton</div></div>
+        <div class="card-formula">$$\Phi = hS(T_\text{paroi} - T_\text{fluide}) \qquad R_\text{conv} = \frac{1}{hS}$$</div>
+        <div class="card-use"><strong>Échange entre une paroi et un fluide.</strong> $h$ = coefficient de convection (W·m⁻²·K⁻¹). La résistance convective se place en série avec les résistances conductrices.</div>
+        <div class="card-footer"><span class="tag">$h$ en W·m⁻²·K⁻¹</span><span class="tag">$h_\text{naturel} \sim 5{-}25$</span><span class="tag">$h_\text{forcé} \sim 20{-}10^4$</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Régime transitoire — Analyse dimensionnelle</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="durée caractéristique transitoire temps diffusion e² D">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Durée caractéristique de diffusion</div></div>
+        <div class="card-formula">$$\tau \sim \frac{L^2}{D}$$</div>
+        <div class="card-use"><strong>Ordre de grandeur</strong> du temps pour que la chaleur diffuse sur une distance caractéristique $L$ (épaisseur, rayon…).</div>
+        <div class="card-footer"><span class="tag">s</span><span class="tag">$D$ en m²·s⁻¹</span></div>
+        <div class="card-note">Indépendant de $\Delta T$ : la vitesse de diffusion ne dépend pas de l'amplitude du signal.</div>
+      </div>
+
+      <div class="card" data-keywords="front diffusion abscisse temps racine Dt">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Front de diffusion thermique</div></div>
+        <div class="card-formula">$$x \sim \sqrt{D\,t}$$</div>
+        <div class="card-use"><strong>Distance</strong> à laquelle la perturbation thermique s'est propagée au bout d'un temps $t$. Différent d'une onde ($x = ct$).</div>
+        <div class="card-footer"><span class="tag">m</span><span class="tag">Phénomène diffusif</span></div>
+        <div class="card-note">Contrairement à une onde, le front avance de plus en plus lentement : diffusion $\neq$ propagation.</div>
+      </div>
+
+      <div class="card" data-keywords="nombre Biot Fourier adimensionnel régime transitoire">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Nombres adimensionnels clés</div></div>
+        <div class="card-formula">$$\text{Bi} = \frac{hL}{\lambda} \qquad \text{Fo} = \frac{Dt}{L^2}$$</div>
+        <div class="card-use"><strong>Bi</strong> (Biot) : rapport conduction interne/convection externe. <strong>Fo</strong> (Fourier) : temps adimensionnel.</div>
+        <div class="card-footer"><span class="tag">Adimensionnels</span></div>
+        <div class="card-note">Si $\text{Bi} \ll 1$ : modèle 0D applicable (température uniforme dans le solide).</div>
+      </div>
+
+      <div class="card" data-keywords="modèle 0D lumped capacitance température uniforme Biot petit">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Modèle 0D — Température uniforme ($\text{Bi} \ll 1$)</div></div>
+        <div class="card-formula">$$T(t) = T_\text{ext} + (T_0 - T_\text{ext})\,e^{-t/\tau} \qquad \tau = \frac{\rho c V}{hS}$$</div>
+        <div class="card-use"><strong>Si Bi $\ll$ 1</strong> : le solide est quasi-isotherme. Sa température évolue exponentiellement vers $T_\text{ext}$.</div>
+        <div class="card-footer"><span class="tag">$\tau$ en s</span><span class="tag warn">$\text{Bi} \ll 1$ requis</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Rayonnement thermique</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="Stefan Boltzmann rayonnement corps noir émissivité">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Loi de Stefan-Boltzmann</div></div>
+        <div class="card-formula">$$\Phi = \varepsilon\,\sigma\,S\,T^4$$</div>
+        <div class="card-use"><strong>Puissance rayonnée</strong> par un corps de surface $S$, émissivité $\varepsilon$, température absolue $T$.</div>
+        <div class="card-footer"><span class="tag">$\sigma = 5{,}67 \times 10^{-8}$ W·m⁻²·K⁻⁴</span><span class="tag">$0 \leq \varepsilon \leq 1$</span><span class="tag">$T$ en K</span></div>
+        <div class="card-note">Corps noir : $\varepsilon = 1$. Échange net entre deux corps : $\Phi = \varepsilon\sigma S(T_1^4 - T_2^4)$ (approximation).</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter">
+    <div class="chapter-title">Effet de cave &#8212; Diffusion thermique periodique dans le sol</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="effet cave sol temperature profondeur annuel saisonnier oscillation periodique">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Temperature dans le sol (regime sinusoidal)</div></div>
+        <div class="card-formula">$$T(z,t) = T_{moy} + \Delta T\,e^{-z/\delta}\cos\!\left(\omega t - \frac{z}{\delta}\right)$$</div>
+        <div class="card-use"><strong>Sol soumis a une oscillation de surface</strong> (cycle annuel, journalier...). L&#39;amplitude diminue exponentiellement avec la profondeur $z$, et la temperature se dephasage.</div>
+        <div class="card-footer"><span class="tag">$z$ en m</span><span class="tag">$\omega = 2\pi/\mathcal{T}$</span><span class="tag">$\mathcal{T}$ = periode</span></div>
+        <div class="card-note">Pour un cycle annuel : $\mathcal{T} = 1$ an $\approx 3{,}15\times10^7$ s. $T_{moy}$ = temperature moyenne de surface, $\Delta T$ = amplitude de l&#39;oscillation en surface.</div>
+      </div>
+
+      <div class="card" data-keywords="profondeur penetration peau thermique delta diffusivite">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Profondeur de peau thermique $\delta$</div></div>
+        <div class="card-formula">$$\delta = \sqrt{\frac{2D}{\omega}} = \sqrt{\frac{D\,\mathcal{T}}{\pi}}$$</div>
+        <div class="card-use"><strong>Distance sur laquelle l&#39;amplitude est divisee par $e$.</strong> Au-dela de $3$ a $5\,\delta$, la temperature est quasi-constante : c&#39;est l&#39;effet de cave.</div>
+        <div class="card-footer"><span class="tag">m</span><span class="tag">$D$ en m2/s</span></div>
+        <div class="card-note">Sol typique : $D \approx 5\times10^{-7}$ m2/s. Cycle annuel : $\delta \approx 2{,}2$ m. Cycle journalier : $\delta \approx 0{,}12$ m. Rapport : $\delta_{ann}/\delta_{jour} = \sqrt{365} \approx 19$.</div>
+      </div>
+
+      <div class="card" data-keywords="dephasage retard thermique phase cave sol profondeur">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Dephasage et retard en profondeur</div></div>
+        <div class="card-formula">$$\varphi(z) = -\frac{z}{\delta} \qquad \Delta t_{retard} = \frac{z}{\delta}\cdot\frac{\mathcal{T}}{2\pi}$$</div>
+        <div class="card-use"><strong>Le maximum de temperature est retarde</strong> en profondeur. A $z=\delta$ et cycle annuel : retard $\approx 2$ mois. A $z=\pi\delta$ : opposition de phase complete.</div>
+        <div class="card-footer"><span class="tag">Dephasage = $-z/\delta$ rad</span><span class="tag">Retard en s</span></div>
+        <div class="card-note">Consequence pratique : une cave a $\sim$5 m est fraiche en ete et douce en hiver. A $z \approx \pi\delta \approx 7$ m, le signal est en opposition de phase avec la surface.</div>
+      </div>
+
+      <div class="card" data-keywords="amplitude attenuation exponentielle profondeur cave temperature">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Attenuation de l&#39;amplitude</div></div>
+        <div class="card-formula">$$\Delta T(z) = \Delta T_0\,e^{-z/\delta}$$</div>
+        <div class="card-use"><strong>L&#39;amplitude des oscillations diminue exponentiellement.</strong> A $z=\delta$ : amplitude divisee par $e \approx 2{,}7$ ; a $z=5\delta$ : divisee par $\sim 150$.</div>
+        <div class="card-footer"><span class="tag">K</span><span class="tag">Amortissement exponentiel</span></div>
+        <div class="card-note">Le sol agit comme un <em>filtre passe-bas</em> pour les fluctuations thermiques : les periodes longues (annuel) penetrent plus profond que les courtes (journalier).</div>
+      </div>
+
+      <div class="card" data-keywords="flux thermique sol surface Fourier onde sinusoidal">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Densite de flux associee</div></div>
+        <div class="card-formula">$$j(z,t) = \frac{\lambda\,\Delta T_0}{\delta}\,e^{-z/\delta}\,\sqrt{2}\,\cos\!\left(\omega t - \frac{z}{\delta} + \frac{\pi}{4}\right)$$</div>
+        <div class="card-use"><strong>Flux en tout point du sol</strong> (loi de Fourier appliquee a $T(z,t)$). En avance de phase de $\pi/4$ sur la temperature.</div>
+        <div class="card-footer"><span class="tag">W/m2</span><span class="tag">Dephasage $+\pi/4$ par rapport a T</span></div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- SEARCH EMPTY STATE -->
+<div class="empty-search" id="empty-search" style="display:none;">
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" color="var(--color-text-faint)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  <p>Aucune formule trouvée pour « <span id="empty-query"></span> »</p>
+</div>
+
+
+
+<!-- ===================== TAB: METHODE & UNITES ===================== -->
+<section class="section" id="tab-methode">
+  <h1 class="section-title">M&eacute;thode &amp; Unit&eacute;s</h1>
+  <p class="section-desc">Guide pratique : variables massiques vs molaires, tableau des unit&eacute;s, et bilans &agrave; r&eacute;diger selon le type de transformation.</p>
+
+  <!-- ---- Massique vs Molaire ---- -->
+  <div class="chapter">
+    <div class="chapter-title">Variables massiques vs molaires &mdash; Ne pas confondre&nbsp;!</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="massique molaire différence n m M capacité thermique Cp Cv r R">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Relation entre variables massiques et molaires</div></div>
+        <div class="card-formula">$$x_\text{mass.} = \frac{X_\text{mol.}}{M} \qquad n = \frac{m}{M}$$</div>
+        <div class="card-use"><strong>Passer d&apos;une convention &agrave; l&apos;autre&nbsp;:</strong> diviser la grandeur molaire par la masse molaire \(M\) (kg&middot;mol&#x207B;&sup1;) donne la grandeur massique.</div>
+        <div class="card-footer"><span class="tag">\(M\) en kg&middot;mol&#x207B;&sup1; ou g&middot;mol&#x207B;&sup1;</span><span class="tag">\(n\) en mol, \(m\) en kg</span></div>
+        <div class="card-note">Attention aux unit&eacute;s de \(M\) ! Si \(M\) est en g&middot;mol&#x207B;&sup1; (usage courant), convertir en kg&middot;mol&#x207B;&sup1; pour les calculs SI.</div>
+      </div>
+
+      <div class="card" data-keywords="Cp Cv cp cv R r massique molaire unités relation">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Capacit&eacute;s thermiques : molaire vs massique</div></div>
+        <div class="card-formula">
+$$\begin{array}{lll}
+\textbf{Molaire} &amp; \textbf{Massique} &amp; \textbf{Relation} \\
+\hline
+C_v\;[\text{J mol}^{-1}\text{K}^{-1}] &amp; c_v\;[\text{J kg}^{-1}\text{K}^{-1}] &amp; c_v = C_v/M \\
+C_p\;[\text{J mol}^{-1}\text{K}^{-1}] &amp; c_p\;[\text{J kg}^{-1}\text{K}^{-1}] &amp; c_p = C_p/M \\
+R\;[\text{J mol}^{-1}\text{K}^{-1}] &amp; r\;[\text{J kg}^{-1}\text{K}^{-1}] &amp; r = R/M
+\end{array}$$
+        </div>
+        <div class="card-use"><strong>Choisir la convention selon l&apos;&eacute;nonc&eacute;.</strong> Si l&apos;&eacute;nonc&eacute; donne \(n\) (mol) &rarr; utiliser \(C_p, C_v, R\). Si \(m\) (kg) &rarr; utiliser \(c_p, c_v, r\).</div>
+        <div class="card-footer"><span class="tag">\(R = 8{,}314\) J&middot;mol&#x207B;&sup1;&middot;K&#x207B;&sup1;</span><span class="tag">\(\gamma = C_p/C_v = c_p/c_v\)</span></div>
+      </div>
+
+      <div class="card" data-keywords="énergie interne enthalpie entropie massique molaire extensive spécifique">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Grandeurs extensives et sp&eacute;cifiques</div></div>
+        <div class="card-formula">
+$$\begin{array}{lll}
+\textbf{Extensive} &amp; \textbf{Sp&eacute;c. mol.} &amp; \textbf{Sp&eacute;c. mass.} \\
+\hline
+U\;[\text{J}] &amp; u_m = U/n\;[\text{J mol}^{-1}] &amp; u = U/m\;[\text{J kg}^{-1}] \\
+H\;[\text{J}] &amp; h_m = H/n &amp; h = H/m \\
+S\;[\text{J K}^{-1}] &amp; s_m = S/n\;[\text{J mol}^{-1}\text{K}^{-1}] &amp; s = S/m
+\end{array}$$
+        </div>
+        <div class="card-use"><strong>Les grandeurs sp&eacute;cifiques</strong> (par mol ou par kg) permettent de s&apos;affranchir de la quantit&eacute; de mati&egrave;re. Tr&egrave;s utilis&eacute;es pour les diagrammes d&apos;&eacute;tat.</div>
+        <div class="card-footer"><span class="tag">Extensive &prop; quantit&eacute; de mati&egrave;re</span><span class="tag">Intensive = ind&eacute;pendante</span></div>
+        <div class="card-note">En pratique PT : \(\Delta H = n\,\Delta h_m = m\,\Delta h\). Choisir selon ce que l&apos;&eacute;nonc&eacute; fournit.</div>
+      </div>
+
+      <div class="card" data-keywords="débit massique molaire régime permanent système ouvert">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">D&eacute;bit massique vs molaire (syst&egrave;me ouvert)</div></div>
+        <div class="card-formula">$$\dot{m}\;[\text{kg s}^{-1}] \qquad \dot{n}\;[\text{mol s}^{-1}] \qquad \dot{m} = \dot{n}\,M$$</div>
+        <div class="card-use"><strong>Syst&egrave;me ouvert en r&eacute;gime permanent.</strong> \(\dot{m}\) est plus courant en g&eacute;nie thermique&nbsp;; \(\dot{n}\) en chimie. Le bilan enthalpique s&apos;&eacute;crit avec l&apos;un ou l&apos;autre.</div>
+        <div class="card-footer"><span class="tag">\(\dot{H} = \dot{m}\,h = \dot{n}\,h_m\)</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ---- Unités SI ---- -->
+  <div class="chapter">
+    <div class="chapter-title">Tableau des unit&eacute;s SI &agrave; conna&icirc;tre</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="unités thermodynamique SI grandeurs pression volume température énergie entropie">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Grandeurs de base &mdash; Unit&eacute;s SI</div></div>
+        <div class="card-formula">
+$$\begin{array}{lll}
+\textbf{Grandeur} &amp; \textbf{Symbole} &amp; \textbf{Unit&eacute; SI} \\
+\hline
+\text{Pression} &amp; P &amp; \text{Pa} = \text{N m}^{-2} \\
+\text{Volume} &amp; V &amp; \text{m}^3 \\
+\text{Temp&eacute;rature} &amp; T &amp; \text{K} \quad (T = \theta_{\!\circ C}+273{,}15) \\
+\text{Qte de mati&egrave;re} &amp; n &amp; \text{mol} \\
+\text{&Eacute;nergie} &amp; U, H, W, Q &amp; \text{J = N m} \\
+\text{Entropie} &amp; S &amp; \text{J K}^{-1} \\
+\text{Puissance/flux} &amp; \Phi,\dot{Q} &amp; \text{W = J s}^{-1}
+\end{array}$$
+        </div>
+        <div class="card-use"><strong>Toujours v&eacute;rifier les unit&eacute;s</strong> avant d&apos;appliquer une formule. En particulier : \(T\) doit &ecirc;tre en Kelvin dans \(PV=nRT\), \(\eta_\text{Carnot}\), etc.</div>
+        <div class="card-footer"><span class="tag warn">\(T\) en Kelvin partout&nbsp;!</span><span class="tag">1 bar = 10&sup5; Pa</span><span class="tag">1 atm &asymp; 1,013&times;10&sup5; Pa</span></div>
+      </div>
+
+      <div class="card" data-keywords="unités transfert thermique conductivité diffusivité résistance flux convection Stefan">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Grandeurs de transfert thermique &mdash; Unit&eacute;s</div></div>
+        <div class="card-formula">
+$$\begin{array}{lll}
+\textbf{Grandeur} &amp; \textbf{Symb.} &amp; \textbf{Unit&eacute; SI} \\
+\hline
+\text{Conductivit&eacute; therm.} &amp; \lambda &amp; \text{W m}^{-1}\text{K}^{-1} \\
+\text{Diffusivit&eacute; therm.} &amp; D &amp; \text{m}^2\text{s}^{-1} \\
+\text{Densit&eacute; de flux} &amp; j &amp; \text{W m}^{-2} \\
+\text{R&eacute;sistance therm.} &amp; R_{th} &amp; \text{K W}^{-1} \\
+\text{Coeff. convection} &amp; h &amp; \text{W m}^{-2}\text{K}^{-1} \\
+\text{&Eacute;missivit&eacute;} &amp; \varepsilon &amp; \text{(sans dim.)} \\
+\text{Stefan-Boltzmann} &amp; \sigma &amp; 5{,}67\times10^{-8}\;\text{W m}^{-2}\text{K}^{-4}
+\end{array}$$
+        </div>
+        <div class="card-use"><strong>R&eacute;f&eacute;rence rapide</strong> pour v&eacute;rifier la coh&eacute;rence dimensionnelle dans les exercices de transfert.</div>
+        <div class="card-footer"><span class="tag">\(D = \lambda/(\rho c)\)</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ---- Bilans ---- -->
+  <div class="chapter">
+    <div class="chapter-title">Bilans &agrave; r&eacute;diger &mdash; Guide selon le type de probl&egrave;me</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="bilan système fermé premier principe deuxième principe méthode">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Bilan &mdash; Syst&egrave;me ferm&eacute;</div></div>
+        <div class="card-formula">$$\begin{cases} \mathbf{1^{er}\text{ princ.} :} &amp; \Delta U = W + Q \\ \mathbf{2^e\text{ princ.} :} &amp; \Delta S = \dfrac{Q}{T_\text{ext}} + S_\text{cr&eacute;&eacute;},\quad S_\text{cr&eacute;&eacute;} \geq 0 \end{cases}$$</div>
+        <div class="card-use"><strong>Toujours &eacute;crire les deux bilans.</strong> Le 1er principe donne l&apos;&eacute;nergie, le 2e principe donne le caract&egrave;re r&eacute;versible ou non.</div>
+        <div class="card-footer"><span class="tag">\(W = -\int P_\text{ext}\,dV\)</span><span class="tag warn">\(T_\text{ext}\) en Kelvin</span></div>
+        <div class="card-note">Ordre&nbsp;: (1) &eacute;tat initial/final, (2) \(\Delta U\) et \(\Delta S\), (3) d&eacute;duire \(W\) ou \(Q\) inconnus, (4) calculer \(S_\text{cr&eacute;&eacute;}\).</div>
+      </div>
+
+      <div class="card" data-keywords="bilan système ouvert régime permanent enthalpique énergétique">
+        <div class="card-header"><div class="card-dot dot-p1"></div><div class="card-name">Bilan &mdash; Syst&egrave;me ouvert (r&eacute;gime permanent)</div></div>
+        <div class="card-formula">$$\begin{cases} \textbf{Enthalpique :} &amp; \dot{H}_s - \dot{H}_e = \dot{P} + \dot{Q} \\ \textbf{Entropique :} &amp; \dot{S}_s - \dot{S}_e = \dfrac{\dot{Q}}{T_\text{ext}} + \dot{S}_\text{cr&eacute;&eacute;} \end{cases}$$</div>
+        <div class="card-use"><strong>Machines, &eacute;changeurs, turbines, compresseurs.</strong> Le bilan enthalpique remplace le bilan d&apos;&eacute;nergie. Termes cin&eacute;tiques/gravitationnels souvent n&eacute;glig&eacute;s.</div>
+        <div class="card-footer"><span class="tag">\(\dot{H} = \dot{m}\,h\)</span><span class="tag warn">R&eacute;gime permanent uniquement</span></div>
+        <div class="card-note">Pour un organe adiabatique (\(\dot{Q}=0\))&nbsp;: \(\dot{P} = \dot{m}(h_s-h_e)\). V&eacute;rifier le signe de \(\dot{P}\).</div>
+      </div>
+
+      <div class="card" data-keywords="bilan machine thermique ditherme rendement COP moteur réfrigérateur">
+        <div class="card-header"><div class="card-dot dot-machine"></div><div class="card-name">Bilan &mdash; Machine thermique ditherme</div></div>
+        <div class="card-formula">$$\begin{cases} \textbf{&Eacute;nergie :} &amp; W + Q_c + Q_f = 0 \\ \textbf{Entropie :} &amp; \dfrac{Q_c}{T_c} + \dfrac{Q_f}{T_f} + S_\text{cr&eacute;&eacute;} = 0 \end{cases}$$</div>
+        <div class="card-use"><strong>Deux sources de chaleur.</strong> Ces deux &eacute;quations permettent de tout calculer. En d&eacute;duire \(\eta\) (moteur) ou COP (r&eacute;frig&eacute;rateur/PAC).</div>
+        <div class="card-footer"><span class="tag">Convention alg&eacute;brique sign&eacute;e</span><span class="tag warn">\(T\) en Kelvin</span></div>
+        <div class="card-note">Si r&eacute;versible : \(S_\text{cr&eacute;&eacute;} = 0\) &rarr; performances de Carnot. Si irr&eacute;versible : \(S_\text{cr&eacute;&eacute;} > 0\) &rarr; performances d&eacute;grad&eacute;es.</div>
+      </div>
+
+      <div class="card" data-keywords="bilan transfert thermique régime permanent flux résistance">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Bilan &mdash; Transfert (r&eacute;gime permanent)</div></div>
+        <div class="card-formula">$$\Phi = \text{cste} \qquad \Phi = \frac{\Delta T}{R_{th,\text{tot}}}$$</div>
+        <div class="card-use"><strong>En r&eacute;gime permanent sans source :</strong> le flux est conserv&eacute; &agrave; travers toutes les couches. On &eacute;crit \(\Phi = \Delta T_i / R_{th,i}\) pour chaque couche.</div>
+        <div class="card-footer"><span class="tag">Analogie &eacute;lectrique&nbsp;: \(U = RI\)</span></div>
+        <div class="card-note">M&eacute;thode&nbsp;: (1) identifier r&eacute;sistances en s&eacute;rie/parall&egrave;le, (2) \(R_{th,\text{tot}}\), (3) \(\Phi\), (4) remonter les temp&eacute;ratures aux interfaces.</div>
+      </div>
+
+      <div class="card" data-keywords="bilan transfert thermique transitoire équation chaleur Biot">
+        <div class="card-header"><div class="card-dot dot-transfert"></div><div class="card-name">Bilan &mdash; Transfert (r&eacute;gime transitoire)</div></div>
+        <div class="card-formula">$$\frac{\partial T}{\partial t} = D\,\frac{\partial^2 T}{\partial x^2} \qquad \text{Bi} = \frac{hL}{\lambda}$$</div>
+        <div class="card-use"><strong>Quand \(T\) &eacute;volue dans le temps.</strong> V&eacute;rifier d&apos;abord si Bi \(\ll 1\) (mod&egrave;le 0D) ou r&eacute;solution compl&egrave;te n&eacute;cessaire.</div>
+        <div class="card-footer"><span class="tag">Bi \(\ll 1\) &rarr; loi exponentielle</span></div>
+        <div class="card-note">Arbre&nbsp;: Bi \(\ll 1\) &rarr; \(T(t) = T_\infty + (T_0-T_\infty)e^{-t/\tau}\). Bi \(\sim 1\) ou grand &rarr; s&eacute;ries/tabulé. Analyse dim. &rarr; \(\tau \sim L^2/D\).</div>
+      </div>
+
+      <div class="card" data-keywords="méthode résolution thermodynamique checklist étapes">
+        <div class="card-header"><div class="card-dot dot-p2"></div><div class="card-name">Checklist m&eacute;thode g&eacute;n&eacute;rale</div></div>
+        <div class="card-formula">$$\text{Identifier} \to \text{Mod&eacute;liser} \to \text{Bilan} \to \text{R&eacute;soudre} \to \text{Conclure}$$</div>
+        <div class="card-use"><strong>&Agrave; appliquer syst&eacute;matiquement</strong> avant d&apos;&eacute;crire une formule.</div>
+        <div class="card-footer"></div>
+        <div class="card-note">
+          1. <strong>Syst&egrave;me</strong>&nbsp;: ferm&eacute; ou ouvert&nbsp;? Permanent ou transitoire&nbsp;?<br>
+          2. <strong>Fluide</strong>&nbsp;: gaz parfait&nbsp;? R&eacute;el&nbsp;? Incompressible&nbsp;?<br>
+          3. <strong>Transformation</strong>&nbsp;: isotherme / isobare / isochore / adiabatique&nbsp;?<br>
+          4. <strong>R&eacute;versible&nbsp;?</strong> Si oui&nbsp;: \(S_\text{cr&eacute;&eacute;}=0\), lois de Laplace applicables.<br>
+          5. <strong>&Eacute;crire 1er + 2e principe</strong> avant de calculer quoi que ce soit.<br>
+          6. <strong>V&eacute;rifier les unit&eacute;s</strong> (\(T\) en K, \(P\) en Pa, \(M\) en kg&middot;mol&#x207B;&sup1;).
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ---- Tableau synoptique ---- -->
+  <div class="chapter">
+    <div class="chapter-title">Tableau synoptique des bilans selon la transformation (GP)</div>
+    <div class="formula-grid">
+
+      <div class="card" data-keywords="tableau synoptique bilan transformation isotherme isobare isochore adiabatique W Q DeltaU">
+        <div class="card-header"><div class="card-dot dot-gaz"></div><div class="card-name">Gaz parfait &mdash; \(\Delta U, \Delta H, W, Q, \Delta S\) selon la transformation</div></div>
+        <div class="card-formula">
+$$\begin{array}{lllll}
+\textbf{Transf.} &amp; \Delta U &amp; W &amp; Q &amp; \Delta S \\
+\hline
+\text{Isotherme r&eacute;v.} &amp; 0 &amp; nRT\ln\tfrac{V_1}{V_2} &amp; nRT\ln\tfrac{V_2}{V_1} &amp; nR\ln\tfrac{V_2}{V_1} \\
+\text{Isochore r&eacute;v.} &amp; nC_v\Delta T &amp; 0 &amp; nC_v\Delta T &amp; nC_v\ln\tfrac{T_2}{T_1} \\
+\text{Isobare r&eacute;v.} &amp; nC_v\Delta T &amp; -nR\Delta T &amp; nC_p\Delta T &amp; nC_p\ln\tfrac{T_2}{T_1} \\
+\text{Adiab. r&eacute;v.} &amp; nC_v\Delta T &amp; nC_v\Delta T &amp; 0 &amp; 0 \\
+\text{Adiab. irr&eacute;v.} &amp; nC_v\Delta T &amp; -P_\text{ext}\Delta V &amp; 0 &amp; S_\text{cr&eacute;&eacute;}>0
+\end{array}$$
+        </div>
+        <div class="card-use"><strong>R&eacute;f&eacute;rence compl&egrave;te.</strong> \(\Delta U\) et \(\Delta H = nC_p\Delta T\) ne d&eacute;pendent que de \(\Delta T\) (gaz parfait).</div>
+        <div class="card-footer"><span class="tag warn">Gaz parfait uniquement</span><span class="tag">\(S_\text{cr&eacute;&eacute;} \geq 0\) toujours</span></div>
+        <div class="card-note">Transf. irr&eacute;v. isotherme&nbsp;: \(\Delta U = 0\) mais \(W = -P_\text{ext}\Delta V \neq -nRT\ln(V_2/V_1)\). Bien prendre \(W = -P_\text{ext}\Delta V\).</div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-label="Détail formule">
+  <div class="modal-box" id="modal-box">
+    <button class="modal-close" id="modal-close" aria-label="Fermer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-dot-row">
+      <div class="modal-dot" id="modal-dot"></div>
+      <div class="modal-title" id="modal-title"></div>
+    </div>
+    <div class="modal-formula" id="modal-formula"></div>
+    <div class="modal-section-label">Quand l'utiliser</div>
+    <div class="modal-use" id="modal-use"></div>
+    <div class="modal-tags" id="modal-tags"></div>
+    <div class="modal-note" id="modal-note" style="display:none;"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// Theme toggle
+(function(){
+  const btn = document.querySelector('[data-theme-toggle]');
+  const root = document.documentElement;
+  let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', theme);
+  function setIcon(t) {
+    btn.innerHTML = t === 'dark'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  setIcon(theme);
+  btn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', theme);
+    setIcon(theme);
+  });
+})();
+
+// Tabs
+const tabs = document.querySelectorAll('.tab-btn');
+const sections = document.querySelectorAll('.section');
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabs.forEach(b => b.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    clearSearch();
+  });
+});
+
+// Search
+const searchInput = document.getElementById('search');
+const emptyState = document.getElementById('empty-search');
+const emptyQuery = document.getElementById('empty-query');
+
+function clearSearch() {
+  searchInput.value = '';
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('hidden'));
+  document.querySelectorAll('.chapter').forEach(ch => ch.style.display = '');
+  emptyState.style.display = 'none';
+}
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { clearSearch(); return; }
+
+  // Show all sections for search
+  sections.forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-gaz').classList.add('active');
+  document.getElementById('tab-p1').classList.add('active');
+  document.getElementById('tab-p2').classList.add('active');
+  document.getElementById('tab-machines').classList.add('active');
+  document.getElementById('tab-transfert').classList.add('active');
+  document.getElementById('tab-methode').classList.add('active');
+  tabs.forEach(b => b.classList.remove('active'));
+
+  const cards = document.querySelectorAll('.card');
+  let visible = 0;
+  cards.forEach(card => {
+    const text = (card.dataset.keywords + ' ' + card.textContent).toLowerCase();
+    if (text.includes(q)) { card.classList.remove('hidden'); visible++; }
+    else card.classList.add('hidden');
+  });
+
+  // Hide empty chapters
+  document.querySelectorAll('.chapter').forEach(ch => {
+    const hasVisible = ch.querySelector('.card:not(.hidden)');
+    ch.style.display = hasVisible ? '' : 'none';
+  });
+
+  emptyState.style.display = visible === 0 ? 'block' : 'none';
+  emptyQuery.textContent = searchInput.value.trim();
+});
+
+// ===== MODAL =====
+const overlay = document.getElementById('modal-overlay');
+const closeBtn = document.getElementById('modal-close');
+
+function openModal(card) {
+  const dot = card.querySelector('.card-dot');
+  const dotClass = Array.from(dot.classList).find(c => c.startsWith('dot-'));
+  document.getElementById('modal-dot').className = 'modal-dot ' + dotClass;
+  document.getElementById('modal-title').textContent = card.querySelector('.card-name').textContent;
+  document.getElementById('modal-formula').innerHTML = card.querySelector('.card-formula').innerHTML;
+  document.getElementById('modal-use').innerHTML = card.querySelector('.card-use').innerHTML;
+
+  const tags = card.querySelector('.card-footer');
+  document.getElementById('modal-tags').innerHTML = tags ? tags.innerHTML : '';
+
+  const note = card.querySelector('.card-note');
+  const modalNote = document.getElementById('modal-note');
+  if (note) {
+    modalNote.innerHTML = note.innerHTML;
+    modalNote.style.display = 'block';
+  } else {
+    modalNote.style.display = 'none';
+  }
+
+  overlay.classList.add('open');
+  document.body.classList.add('modal-open');
+
+  // Re-render KaTeX in modal
+  if (window.renderMathInElement) {
+    renderMathInElement(document.getElementById('modal-box'), {
+      delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError: false
+    });
+  }
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+
+closeBtn.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('click', () => openModal(card));
+});
+
+</script>
+</body>
+</html>
